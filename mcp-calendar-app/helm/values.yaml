@@ -75,7 +75,8 @@ calendarMcpServer:
   enabled: true
   image:
     repository: rhoai-genaiops/calendar-mcp-server
-    tag: v3
+    # v4: Streamable HTTP on /mcp (for MCP Gateway) + SSE on /sse (MCP_TRANSPORT=both)
+    tag: v4
     pullPolicy: IfNotPresent
   
   replicaCount: 1

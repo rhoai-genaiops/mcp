@@ -23,7 +23,7 @@ logging.basicConfig(
 logger = logging.getLogger("calendar-mcp-server")
 
 # Configuration
-MCP_TRANSPORT = os.getenv("MCP_TRANSPORT", "stdio")  # "stdio" or "sse"
+MCP_TRANSPORT = os.getenv("MCP_TRANSPORT", "stdio")  # "stdio", "sse", "streamable-http" or "both"
 MCP_PORT = int(os.getenv("MCP_PORT", "8080"))
 MCP_HOST = os.getenv("MCP_HOST", "0.0.0.0")
 CALENDAR_API_BASE_URL = os.getenv("CALENDAR_API_BASE_URL", "http://127.0.0.1:8000")
@@ -425,9 +425,24 @@ if __name__ == "__main__":
     logger.info(f"📡 Calendar API URL: {CALENDAR_API_BASE_URL}")
     logger.info(f"🚀 Transport mode: {MCP_TRANSPORT}")
 
-    if MCP_TRANSPORT.lower() == "sse":
-        logger.info(f"🔄 Starting SSE server on {MCP_HOST}:{MCP_PORT}...")
+    transport = MCP_TRANSPORT.lower()
+    if transport == "sse":
+        logger.info(f"🔄 Starting SSE server on {MCP_HOST}:{MCP_PORT} (/sse)...")
         mcp.run(transport="sse", host=MCP_HOST, port=MCP_PORT)
+    elif transport in ("http", "streamable-http"):
+        logger.info(f"🔄 Starting Streamable HTTP server on {MCP_HOST}:{MCP_PORT} (/mcp)...")
+        mcp.run(transport="streamable-http", host=MCP_HOST, port=MCP_PORT)
+    elif transport == "both":
+        # Streamable HTTP on /mcp (what MCP Gateway federates) and SSE on /sse
+        # (what direct clients such as the notebooks use), served by one process.
+        import uvicorn
+        from starlette.applications import Starlette
+
+        http_app = mcp.http_app(path="/mcp", transport="streamable-http")
+        sse_app = mcp.http_app(path="/sse", transport="sse")
+        app = Starlette(routes=[*http_app.routes, *sse_app.routes], lifespan=http_app.lifespan)
+        logger.info(f"🔄 Starting Streamable HTTP (/mcp) + SSE (/sse) server on {MCP_HOST}:{MCP_PORT}...")
+        uvicorn.run(app, host=MCP_HOST, port=MCP_PORT)
     else:
         logger.info("🔄 Starting stdio server...")
         mcp.run(transport="stdio")
