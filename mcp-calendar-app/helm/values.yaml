@@ -107,6 +107,11 @@ calendarMcpServer:
 # (their own NetworkPolicy only lets the MCP lifecycle operator in).
 mcpServersNetworkPolicy:
   enabled: true
+  # Also allow the user's toolings namespace (<user>-canopy/test/prod -> <user>-toolings), where the
+  # evals pipeline runs the MCP tool unit tests.
+  allowFromToolings: true
+  # More namespaces that may call the MCP servers in this namespace.
+  allowFromNamespaces: []
 
 # Common configuration
 nodeSelector: {}

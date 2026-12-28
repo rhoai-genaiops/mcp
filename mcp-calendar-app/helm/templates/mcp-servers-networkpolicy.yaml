@@ -1,7 +1,13 @@
 {{- if .Values.mcpServersNetworkPolicy.enabled }}
-# MCP servers deployed from the OpenShift AI MCP catalog get a NetworkPolicy that only lets the
-# MCP lifecycle operator in. NetworkPolicies add up, so this one lets the pods in this namespace
-# (canopy-backend, the MCP Gateway, workbenches, the Playground) reach every MCP server here.
+{{- $namespaces := .Values.mcpServersNetworkPolicy.allowFromNamespaces | default list }}
+{{- if .Values.mcpServersNetworkPolicy.allowFromToolings }}
+{{- /* <user>-canopy / <user>-test / <user>-prod -> <user>-toolings (where the evals pipeline runs) */}}
+{{- $namespaces = append $namespaces (regexReplaceAll "-[a-z0-9]+$" .Release.Namespace "-toolings") }}
+{{- end }}
+# MCP servers run by the MCP lifecycle operator (from the OpenShift AI MCP catalog, or from this chart)
+# get a NetworkPolicy that only lets the operator in. NetworkPolicies add up, so this one also lets in
+# the pods of this namespace (canopy-backend, the MCP Gateway, workbenches, the Playground) and of the
+# listed namespaces (by default the user's toolings namespace, for the evals pipeline's tool unit tests).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -18,4 +24,9 @@ spec:
   ingress:
     - from:
         - podSelector: {}
+        {{- range $namespaces }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ . }}
+        {{- end }}
 {{- end }}

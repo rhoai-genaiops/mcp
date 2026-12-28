@@ -33,9 +33,7 @@ spec:
     replicas: {{ .Values.calendarMcpServer.replicaCount }}
     resources:
       {{- toYaml .Values.calendarMcpServer.resources | nindent 6 }}
-  network:
-    # The operator's default NetworkPolicy only lets the operator in. Allow the pods in this
-    # namespace too (canopy-backend, the MCP Gateway, workbenches, the Playground).
-    ingressFrom:
-      - podSelector: {}
+  # No network.ingressFrom here: setting it REPLACES the operator's default rule, which locks the
+  # operator out (its MCP handshake times out and Verified goes False). Access for the backend, the
+  # gateway and the evals pipeline comes from the additive NetworkPolicy in mcp-servers-networkpolicy.yaml.
 {{- end }}
