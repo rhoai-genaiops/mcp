@@ -75,6 +75,9 @@ calendarMcpServer:
   # true: the chart deploys the MCP server as an MCPServer resource (MCP lifecycle operator).
   # false: deploy it yourself from the OpenShift AI MCP catalog (AI501 MCP Servers).
   enabled: true
+  # MCPServer name = Service name. Same name as the one used when deploying from the MCP catalog,
+  # so the URLs (http://canopy-calendar-mcp-server:8080/mcp and /sse) are the same everywhere.
+  name: canopy-calendar-mcp-server
   image:
     repository: rhoai-genaiops/calendar-mcp-server
     # v4: Streamable HTTP on /mcp (for MCP Gateway) + SSE on /sse (MCP_TRANSPORT=both)

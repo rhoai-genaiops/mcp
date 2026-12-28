@@ -1,12 +1,12 @@
 {{- if .Values.calendarMcpServer.enabled }}
 # The MCP server runs as an MCPServer resource (MCP lifecycle operator, part of OpenShift AI).
-# The operator creates the Deployment, a Service with the same name (port 8080) and a NetworkPolicy,
-# and the server shows up in the OpenShift AI dashboard under "MCP servers" > Deployed.
+# The operator creates the Deployment, a Service with the same name (canopy-calendar-mcp-server:8080)
+# and a NetworkPolicy, and the server shows up in the OpenShift AI dashboard under MCP servers > Deployed.
 # This is the same resource you get when you deploy the server from the AI501 MCP catalog.
 apiVersion: mcp.x-k8s.io/v1beta1
 kind: MCPServer
 metadata:
-  name: {{ include "redwood-calendar.fullname" . }}-mcp-server
+  name: {{ .Values.calendarMcpServer.name | default (printf "%s-mcp-server" (include "redwood-calendar.fullname" .)) }}
   annotations:
     argocd.argoproj.io/sync-wave: "2"
   labels:
