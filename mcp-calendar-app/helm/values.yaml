@@ -72,6 +72,8 @@ calendarFrontend:
 
 # Calendar MCP Server configuration
 calendarMcpServer:
+  # true: the chart deploys the MCP server as an MCPServer resource (MCP lifecycle operator).
+  # false: deploy it yourself from the OpenShift AI MCP catalog (AI501 MCP Servers).
   enabled: true
   image:
     repository: rhoai-genaiops/calendar-mcp-server
@@ -96,6 +98,11 @@ calendarMcpServer:
   
   config:
     logLevel: INFO
+
+# Lets the pods in this namespace reach MCP servers deployed from the OpenShift AI MCP catalog
+# (their own NetworkPolicy only lets the MCP lifecycle operator in).
+mcpServersNetworkPolicy:
+  enabled: true
 
 # Common configuration
 nodeSelector: {}

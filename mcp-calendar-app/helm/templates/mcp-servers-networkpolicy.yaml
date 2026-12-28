@@ -1,0 +1,21 @@
+{{- if .Values.mcpServersNetworkPolicy.enabled }}
+# MCP servers deployed from the OpenShift AI MCP catalog get a NetworkPolicy that only lets the
+# MCP lifecycle operator in. NetworkPolicies add up, so this one lets the pods in this namespace
+# (canopy-backend, the MCP Gateway, workbenches, the Playground) reach every MCP server here.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "redwood-calendar.fullname" . }}-allow-mcp-servers
+  labels:
+    {{- include "redwood-calendar.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchExpressions:
+      - key: mcp-server
+        operator: Exists
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector: {}
+{{- end }}
