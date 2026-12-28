@@ -1,0 +1,39 @@
+{{- if .Values.calendarMcpServer.enabled }}
+# The MCP server runs as an MCPServer resource (MCP lifecycle operator, part of OpenShift AI).
+# The operator creates the Deployment, a Service with the same name (canopy-calendar-mcp-server:8080)
+# and a NetworkPolicy, and the server shows up in the OpenShift AI dashboard under MCP servers > Deployed.
+# This is the same resource you get when you deploy the server from the AI501 MCP catalog.
+apiVersion: mcp.x-k8s.io/v1beta1
+kind: MCPServer
+metadata:
+  name: {{ .Values.calendarMcpServer.name | default (printf "%s-mcp-server" (include "redwood-calendar.fullname" .)) }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  labels:
+    {{- include "redwood-calendar.labels" . | nindent 4 }}
+    app.kubernetes.io/component: mcp-server
+spec:
+  source:
+    type: ContainerImage
+    containerImage:
+      ref: "{{ .Values.global.imageRegistry }}{{ .Values.calendarMcpServer.image.repository }}:{{ .Values.calendarMcpServer.image.tag }}"
+      pullPolicy: {{ .Values.calendarMcpServer.image.pullPolicy }}
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+  config:
+    port: {{ .Values.calendarMcpServer.service.port }}
+    # Streamable HTTP endpoint (the operator checks it with an MCP handshake). SSE stays on /sse.
+    path: /mcp
+    envFrom:
+      - configMapRef:
+          name: {{ include "redwood-calendar.fullname" . }}-mcp-server-config
+  runtime:
+    replicas: {{ .Values.calendarMcpServer.replicaCount }}
+    resources:
+      {{- toYaml .Values.calendarMcpServer.resources | nindent 6 }}
+  # No network.ingressFrom here: setting it REPLACES the operator's default rule, which locks the
+  # operator out (its MCP handshake times out and Verified goes False). Access for the backend, the
+  # gateway and the evals pipeline comes from the additive NetworkPolicy in mcp-servers-networkpolicy.yaml.
+{{- end }}

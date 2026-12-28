@@ -72,10 +72,17 @@ calendarFrontend:
 
 # Calendar MCP Server configuration
 calendarMcpServer:
-  enabled: true
+  # false (default): deploy the MCP server from the OpenShift AI MCP catalog (AI501 MCP Servers).
+  # true: the chart deploys it as an MCPServer resource (MCP lifecycle operator), as used by GitOps
+  # in test and prod.
+  enabled: false
+  # MCPServer name = Service name. Same name as the one used when deploying from the MCP catalog,
+  # so the URLs (http://canopy-calendar-mcp-server:8080/mcp and /sse) are the same everywhere.
+  name: canopy-calendar-mcp-server
   image:
     repository: rhoai-genaiops/calendar-mcp-server
-    tag: v3
+    # v4: Streamable HTTP on /mcp (for MCP Gateway) + SSE on /sse (MCP_TRANSPORT=both)
+    tag: v4
     pullPolicy: IfNotPresent
   
   replicaCount: 1
@@ -95,6 +102,16 @@ calendarMcpServer:
   
   config:
     logLevel: INFO
+
+# Lets the pods in this namespace reach MCP servers deployed from the OpenShift AI MCP catalog
+# (their own NetworkPolicy only lets the MCP lifecycle operator in).
+mcpServersNetworkPolicy:
+  enabled: true
+  # Also allow the user's toolings namespace (<user>-canopy/test/prod -> <user>-toolings), where the
+  # evals pipeline runs the MCP tool unit tests.
+  allowFromToolings: true
+  # More namespaces that may call the MCP servers in this namespace.
+  allowFromNamespaces: []
 
 # Common configuration
 nodeSelector: {}
