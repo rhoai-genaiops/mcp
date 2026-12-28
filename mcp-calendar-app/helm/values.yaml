@@ -72,9 +72,10 @@ calendarFrontend:
 
 # Calendar MCP Server configuration
 calendarMcpServer:
-  # true: the chart deploys the MCP server as an MCPServer resource (MCP lifecycle operator).
-  # false: deploy it yourself from the OpenShift AI MCP catalog (AI501 MCP Servers).
-  enabled: true
+  # false (default): deploy the MCP server from the OpenShift AI MCP catalog (AI501 MCP Servers).
+  # true: the chart deploys it as an MCPServer resource (MCP lifecycle operator), as used by GitOps
+  # in test and prod.
+  enabled: false
   # MCPServer name = Service name. Same name as the one used when deploying from the MCP catalog,
   # so the URLs (http://canopy-calendar-mcp-server:8080/mcp and /sse) are the same everywhere.
   name: canopy-calendar-mcp-server
